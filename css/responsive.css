@@ -1,0 +1,109 @@
+@media (max-width: 900px) {
+    .container {
+        width: 92%;
+    }
+    .welcome-section {
+        padding: 30px;
+    }
+    .dashboard-grid {
+        gap: 15px;
+    }
+    .panel {
+        padding: 21px;
+    }
+}
+
+@media (max-width: 700px) {
+    .welcome-section {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 28px 24px;
+    }
+    .welcome-section h2 {
+        font-size: 25px;
+    }
+    .clock-box {
+        width: 100%;
+        text-align: left;
+    }
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+    .tasks-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+    .task-tools {
+        align-items: stretch;
+        flex-direction: column;
+    }
+    .search-input {
+        max-width: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        width: 93%;
+    }
+    .top-bar {
+        padding: 13px 0;
+    }
+    .logo {
+        gap: 8px;
+    }
+    .logo h1 {
+        font-size: 14px;
+    }
+    .logo-mark {
+        width: 34px;
+        height: 34px;
+        font-size: 18px;
+    }
+    .theme-button {
+        padding: 9px 10px;
+        font-size: 11px;
+    }
+    .welcome-section {
+        margin-top: 22px;
+        padding: 24px 19px;
+    }
+    .welcome-section h2 {
+        font-size: 22px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+    .welcome-text {
+        font-size: 13px;
+    }
+    .panel {
+        padding: 18px;
+    }
+    .task-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+    .add-button {
+        width: 100%;
+    }
+    .button-row {
+        flex-wrap: wrap;
+    }
+    .filter-buttons {
+        flex-wrap: wrap;
+    }
+    .filter-button {
+        flex: 1;
+        padding: 9px 10px;
+    }
+    .task-item {
+        align-items: flex-start;
+    }
+    .task-content {
+        align-items: flex-start;
+    }
+    .footer {
+        line-height: 1.7;
+        padding: 18px 10px;
+    }
+}
