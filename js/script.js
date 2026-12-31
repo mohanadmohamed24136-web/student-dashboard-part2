@@ -28,7 +28,10 @@ function saveJSON(key, value) {
 
 function loadText(key, fallback) {
     try {
-        return localStorage.getItem(key) || fallback;
+        const savedData = localStorage.getItem(key);
+
+        return savedData === null ? fallback : savedData;
+
     } catch (error) {
         return fallback;
     }
@@ -37,8 +40,11 @@ function loadText(key, fallback) {
 function saveText(key, value) {
     try {
         localStorage.setItem(key, value);
+        return true;
+
     } catch (error) {
         console.log("Could not save data.");
+        return false;
     }
 }
 
@@ -47,30 +53,51 @@ function saveText(key, value) {
 
 const themeButton = document.getElementById("themeButton");
 
-let savedTheme = loadText("student-dashboard:theme", "");
+const themeMedia = window.matchMedia("(prefers-color-scheme: dark)");
+
+let savedTheme = loadText("student-dashboard:theme", null);
 
 if (savedTheme !== "light" && savedTheme !== "dark") {
-    savedTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ?
-        "dark" :
-        "light";
+    savedTheme = null;
 }
 
+let currentTheme = savedTheme || (
+    themeMedia.matches ? "dark" : "light"
+);
+
 function updateTheme() {
-    const isDark = savedTheme === "dark";
+    const isDark = currentTheme === "dark";
 
     document.body.classList.toggle("dark", isDark);
 
     themeButton.textContent = isDark ?
         "Switch to light" :
         "Switch to dark";
+
+    themeButton.setAttribute("aria-pressed", String(isDark));
 }
 
 updateTheme();
 
 themeButton.addEventListener("click", function() {
-    savedTheme = savedTheme === "dark" ? "light" : "dark";
+    currentTheme = currentTheme === "dark" ? "light" : "dark";
 
-    saveText("student-dashboard:theme", savedTheme);
+    savedTheme = currentTheme;
+
+    saveText("student-dashboard:theme", currentTheme);
+
+    updateTheme();
+});
+
+
+// follow device theme when no preference is saved
+
+themeMedia.addEventListener("change", function(event) {
+    if (savedTheme !== null) {
+        return;
+    }
+
+    currentTheme = event.matches ? "dark" : "light";
 
     updateTheme();
 });
@@ -108,9 +135,9 @@ nameForm.addEventListener("submit", function(event) {
         return;
     }
 
-    saveText("student-dashboard:name", name);
-
-    showGreeting();
+    if (saveText("student-dashboard:name", name)) {
+        showGreeting();
+    }
 });
 
 
@@ -128,9 +155,15 @@ const tasksStorageKey = "student-dashboard:tasks";
 
 let tasks = loadJSON(tasksStorageKey, []);
 
+
+// check saved tasks
+
 if (!Array.isArray(tasks)) {
     tasks = [];
 }
+
+
+// keep valid tasks only
 
 tasks = tasks
     .filter(function(task) {
@@ -384,25 +417,15 @@ renderTasks();
 
 const clock = document.getElementById("clock");
 
-let clockTimer = null;
-
 function updateClock() {
     const now = new Date();
 
     clock.textContent = now.toLocaleTimeString();
 }
 
-function startClock() {
-    if (clockTimer !== null) {
-        clearInterval(clockTimer);
-    }
+updateClock();
 
-    updateClock();
-
-    clockTimer = setInterval(updateClock, 1000);
-}
-
-startClock();
+const clockTimer = setInterval(updateClock, 1000);
 
 
 // online and offline status
@@ -451,6 +474,7 @@ try {
     views++;
 
     sessionStorage.setItem("student-dashboard:views", views);
+
 } catch (error) {
     views = 1;
 }
@@ -473,14 +497,22 @@ forgetButton.addEventListener("click", function() {
         localStorage.removeItem("student-dashboard:name");
         localStorage.removeItem("student-dashboard:tasks");
         localStorage.removeItem("student-dashboard:theme");
+        sessionStorage.removeItem("student-dashboard:views");
+
     } catch (error) {
         console.log("Could not remove saved data.");
     }
 
     tasks = [];
-    savedTheme = "light";
+    savedTheme = null;
+    currentTheme = themeMedia.matches ? "dark" : "light";
     currentFilter = "all";
+
     searchInput.value = "";
+    taskInput.value = "";
+
+    views = 1;
+    viewsCount.textContent = "Views in this tab: 1";
 
     updateTheme();
     showGreeting();
