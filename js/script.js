@@ -87,7 +87,8 @@ function showGreeting() {
     const savedName = loadText("student-dashboard:name", "").trim();
 
     if (savedName !== "") {
-        greeting.textContent = `Welcome back, ${savedName}!`;
+        greeting.textContent = `
+Welcome back, $ { savedName }!`;
         nameInput.value = savedName;
     } else {
         greeting.textContent = "Welcome, student!";
@@ -112,22 +113,6 @@ nameForm.addEventListener("submit", function(event) {
     showGreeting();
 });
 
-forgetButton.addEventListener("click", function() {
-    const answer = confirm("Forget your saved name?");
-
-    if (!answer) {
-        return;
-    }
-
-    try {
-        localStorage.removeItem("student-dashboard:name");
-    } catch (error) {
-        console.log("Could not remove saved name.");
-    }
-
-    showGreeting();
-});
-
 
 // tasks
 
@@ -143,13 +128,9 @@ const tasksStorageKey = "student-dashboard:tasks";
 
 let tasks = loadJSON(tasksStorageKey, []);
 
-// check the saved tasks
-
 if (!Array.isArray(tasks)) {
     tasks = [];
 }
-
-// keep only the required task properties
 
 tasks = tasks
     .filter(function(task) {
@@ -172,7 +153,7 @@ tasks = tasks
 saveJSON(tasksStorageKey, tasks);
 
 
-// create a unique task id
+// create task id
 
 function createTaskId() {
     if (
@@ -217,8 +198,14 @@ function updateURLFilter() {
     const queryString = params.toString();
 
     const newURL = queryString ?
-        `${window.location.pathname}?${queryString}${window.location.hash}` :
-        `${window.location.pathname}${window.location.hash}`;
+        `
+$ { window.location.pathname } ? $ { queryString }
+$ { window.location.hash }
+` :
+        `
+$ { window.location.pathname }
+$ { window.location.hash }
+`;
 
     history.replaceState(null, "", newURL);
 }
@@ -254,7 +241,9 @@ function renderTasks() {
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
         checkbox.checked = task.done;
-        checkbox.setAttribute("aria-label", `Mark ${task.text} as done`);
+        checkbox.setAttribute("aria-label", `
+Mark $ { task.text }
+as done `);
 
         checkbox.addEventListener("change", function() {
             tasks = tasks.map(function(item) {
@@ -285,7 +274,9 @@ function renderTasks() {
         deleteButton.type = "button";
         deleteButton.className = "delete-button";
         deleteButton.textContent = "Delete";
-        deleteButton.setAttribute("aria-label", `Delete ${task.text}`);
+        deleteButton.setAttribute("aria-label", `
+Delete $ { task.text }
+`);
 
         deleteButton.addEventListener("click", function() {
             tasks = tasks.filter(function(item) {
@@ -297,20 +288,16 @@ function renderTasks() {
         });
 
         taskContent.append(checkbox, taskText);
-
         listItem.append(taskContent, deleteButton);
-
         taskList.appendChild(listItem);
     });
 
     if (visibleTasks.length === 0) {
         emptyMessage.hidden = false;
 
-        if (tasks.length === 0) {
-            emptyMessage.textContent = "No tasks yet.";
-        } else {
-            emptyMessage.textContent = "No tasks in this view.";
-        }
+        emptyMessage.textContent = tasks.length === 0 ?
+            "No tasks yet." :
+            "No tasks in this view.";
     } else {
         emptyMessage.hidden = true;
     }
@@ -326,7 +313,6 @@ function updateFilterButtons() {
         const isActive = button.dataset.filter === currentFilter;
 
         button.classList.toggle("active", isActive);
-
         button.setAttribute("aria-pressed", String(isActive));
     });
 }
@@ -442,7 +428,6 @@ copyLinkButton.addEventListener("click", async function() {
 
     try {
         await navigator.clipboard.writeText(window.location.href);
-
         copyLinkButton.textContent = "Link copied!";
     } catch (error) {
         copyLinkButton.textContent = "Copy unavailable";
@@ -470,4 +455,35 @@ try {
     views = 1;
 }
 
-viewsCount.textContent = `Views in this tab: ${views}`;
+viewsCount.textContent = `
+Views in this tab: $ { views }
+`;
+
+
+// forget all student data
+
+forgetButton.addEventListener("click", function() {
+    const answer = confirm("Are you sure you want to forget all your data?");
+
+    if (!answer) {
+        return;
+    }
+
+    try {
+        localStorage.removeItem("student-dashboard:name");
+        localStorage.removeItem("student-dashboard:tasks");
+        localStorage.removeItem("student-dashboard:theme");
+    } catch (error) {
+        console.log("Could not remove saved data.");
+    }
+
+    tasks = [];
+    savedTheme = "light";
+    currentFilter = "all";
+    searchInput.value = "";
+
+    updateTheme();
+    showGreeting();
+    updateURLFilter();
+    renderTasks();
+});
